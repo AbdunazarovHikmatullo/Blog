@@ -1,8 +1,5 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import Image from 'next/image';
+import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
@@ -10,78 +7,99 @@ import remarkGfm from 'remark-gfm';
 import { Calendar, Clock, User, ArrowLeft, Tag } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { fetchPost, type Post } from '@/lib/api';
+import { fetchPost } from '@/lib/api';
 
-export default function PostPage() {
-    const params = useParams();
-    const slug = params.slug as string;
-    const [post, setPost] = useState<Post | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+interface PageProps {
+    params: Promise<{ slug: string }>;
+}
 
-    useEffect(() => {
-        const loadPost = async () => {
-            setLoading(true);
-            setError(null);
-            try {
-                const data = await fetchPost(slug);
-                setPost(data);
-            } catch (err) {
-                console.error('Error loading post:', err);
-                setError('Failed to load post');
-            } finally {
-                setLoading(false);
-            }
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+    const { slug } = await params;
+    try {
+        const post = await fetchPost(slug);
+
+        return {
+            title: post.title,
+            description: post.excerpt,
+            openGraph: {
+                title: post.title,
+                description: post.excerpt,
+                type: 'article',
+                publishedTime: post.published_at,
+                authors: [post.author.username],
+                images: post.image ? [{ url: post.image }] : [],
+                tags: post.tags?.map(t => t.name),
+            },
+            twitter: {
+                card: 'summary_large_image',
+                title: post.title,
+                description: post.excerpt,
+                images: post.image ? [post.image] : [],
+            },
         };
+    } catch (error) {
+        return {
+            title: 'Post Not Found',
+        };
+    }
+}
 
-        if (slug) {
-            loadPost();
-        }
-    }, [slug]);
+export default async function PostPage({ params }: PageProps) {
+    const { slug } = await params;
+    let post;
 
-    if (loading) {
-        return (
-            <div className="container mx-auto px-4 py-12 max-w-4xl">
-                <Skeleton className="h-8 w-24 mb-8" />
-                <Skeleton className="h-12 w-3/4 mb-4" />
-                <Skeleton className="h-6 w-1/2 mb-8" />
-                <Skeleton className="h-96 w-full mb-8" />
-                <div className="space-y-4">
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-3/4" />
-                </div>
-            </div>
-        );
+    try {
+        post = await fetchPost(slug);
+    } catch (error) {
+        notFound();
     }
 
-    if (error || !post) {
-        return (
-            <div className="container mx-auto px-4 py-12 max-w-4xl text-center">
-                <h1 className="text-4xl font-bold mb-4">Post Not Found</h1>
-                <p className="text-muted-foreground mb-8">The post you're looking for doesn't exist or has been removed.</p>
-                <Link href="/">
-                    <Button>
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back to Home
-                    </Button>
-                </Link>
-            </div>
-        );
+    if (!post) {
+        notFound();
     }
 
     const publishedDate = post.published_at ? new Date(post.published_at) : new Date();
 
+    const jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.excerpt,
+        image: post.image ? [post.image] : [],
+        datePublished: post.published_at,
+        dateModified: post.updated_at || post.published_at,
+        author: {
+            '@type': 'Person',
+            name: post.author.username,
+        },
+        publisher: {
+            '@type': 'Organization',
+            name: 'Ilmy',
+            logo: {
+                '@type': 'ImageObject',
+                url: '/logo.svg'
+            }
+        },
+        mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': `${process.env.NEXT_PUBLIC_SITE_URL}/posts/${post.slug}`
+        }
+    };
+
     return (
         <article className="min-h-screen">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            />
+
             {/* Header */}
             <div className="bg-muted/30 py-12">
                 <div className="container mx-auto px-4 max-w-4xl">
                     <Link href="/">
                         <Button variant="ghost" className="mb-6">
                             <ArrowLeft className="mr-2 h-4 w-4" />
-                            Back to Blog
+                            Back to Ilmy
                         </Button>
                     </Link>
 
@@ -137,7 +155,7 @@ export default function PostPage() {
                 </p>
 
                 {/* Main Content */}
-                <div className="prose prose-lg max-w-none mb-12">
+                <div className="prose prose-lg max-w-none mb-12 dark:prose-invert">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                         {post.content || ''}
                     </ReactMarkdown>

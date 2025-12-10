@@ -37,7 +37,7 @@ export default function LoginPage() {
             <Card className="w-full max-w-md">
                 <CardHeader>
                     <h1 className="text-3xl font-bold text-center">Login</h1>
-                    <p className="text-muted-foreground text-center">Welcome back to Blog</p>
+                    <p className="text-muted-foreground text-center">Welcome back to Ilmy</p>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-4">

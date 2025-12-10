@@ -12,9 +12,9 @@ export default function Footer() {
                     <div className="space-y-4">
                         <div className="flex items-center space-x-2">
                             <div className="gradient-primary h-8 w-8 rounded-lg flex items-center justify-center">
-                                <span className="text-lg font-bold text-white">B</span>
+                                <span className="text-lg font-bold text-white">I</span>
                             </div>
-                            <span className="text-xl font-bold">Blog</span>
+                            <span className="text-xl font-bold">Ilmy</span>
                         </div>
                         <p className="text-sm text-muted-foreground">
                             Your source for the latest news, insights, and stories across technology, business, lifestyle, and more.
@@ -94,7 +94,7 @@ export default function Footer() {
                                 <Linkedin className="h-5 w-5" />
                             </a>
                             <a
-                                href="mailto:contact@blog.com"
+                                href="mailto:contact@ilmy.com"
                                 className="text-muted-foreground hover:text-foreground transition-colors"
                             >
                                 <Mail className="h-5 w-5" />
@@ -104,7 +104,7 @@ export default function Footer() {
                 </div>
 
                 <div className="mt-12 pt-8 border-t text-center text-sm text-muted-foreground">
-                    <p>&copy; {currentYear} Blog. All rights reserved.</p>
+                    <p>&copy; {currentYear} Ilmy. All rights reserved.</p>
                 </div>
             </div>
         </footer>

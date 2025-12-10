@@ -47,7 +47,7 @@ export default function RegisterPage() {
             <Card className="w-full max-w-md">
                 <CardHeader>
                     <h1 className="text-3xl font-bold text-center">Create Account</h1>
-                    <p className="text-muted-foreground text-center">Join our blogging community</p>
+                    <p className="text-muted-foreground text-center">Join our Ilmy community</p>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-4">

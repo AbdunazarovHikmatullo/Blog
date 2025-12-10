@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ilmy_db
+      POSTGRES_USER: ilmy_user
+      POSTGRES_PASSWORD: ilmy_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      - DEBUG=1
+      - ALLOWED_HOSTS=*
+      - DATABASE_URL=postgres://ilmy_user:ilmy_password@db:5432/ilmy_db
+      - STATIC_ROOT=/app/staticfiles
+      - MEDIA_ROOT=/app/mediafiles
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/mediafiles
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:

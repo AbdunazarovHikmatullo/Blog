@@ -8,7 +8,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { fetchPosts, fetchCategories, type Post, type Category } from '@/lib/api';
 import { AlertCircle } from 'lucide-react';
 
-export default function Home() {
+import { Suspense } from 'react';
+
+function HomeContent() {
   const searchParams = useSearchParams();
   const [posts, setPosts] = useState<Post[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -53,11 +55,19 @@ export default function Home() {
     loadPosts();
   }, [selectedCategory, searchQuery]);
 
-  // Handle URL category parameter
+  // Handle URL parameters
   useEffect(() => {
     const categoryParam = searchParams.get('category');
+    const searchParam = searchParams.get('search');
+
     if (categoryParam) {
       setSelectedCategory(categoryParam);
+    }
+
+    if (searchParam !== null) {
+      setSearchQuery(searchParam);
+    } else {
+      setSearchQuery('');
     }
   }, [searchParams]);
 
@@ -158,6 +168,21 @@ export default function Home() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-pulse flex flex-col items-center space-y-4">
+          <div className="h-12 w-12 bg-gray-200 rounded-full dark:bg-gray-700"></div>
+          <div className="h-4 w-32 bg-gray-200 rounded dark:bg-gray-700"></div>
+        </div>
+      </div>
+    }>
+      <HomeContent />
+    </Suspense>
   );
 }
 

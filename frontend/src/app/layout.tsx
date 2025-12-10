@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
@@ -16,10 +17,51 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
 export const metadata: Metadata = {
-  title: "Blog - Latest News & Insights",
-  description: "Your source for the latest news, insights, and stories across technology, business, lifestyle, travel, and health.",
-  keywords: "blog, news, technology, business, lifestyle, travel, health",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Ilmy - Discover Insights & Stories',
+    template: '%s | Ilmy',
+  },
+  description: "Your premier source for the latest news, expert insights, and engaging stories across technology, business, lifestyle, travel, and health. Join the Ilmy community today.",
+  keywords: ["ilmy", "blog", "news", "technology", "business", "lifestyle", "travel", "health", "education", "insights"],
+  authors: [{ name: 'Ilmy Team' }],
+  creator: 'Ilmy',
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: siteUrl,
+    title: 'Ilmy - Discover Insights & Stories',
+    description: "Your premier source for the latest news, expert insights, and engaging stories.",
+    siteName: 'Ilmy',
+    images: [
+      {
+        url: '/logo.svg', // Ideally a larger OG image
+        width: 1200,
+        height: 630,
+        alt: 'Ilmy',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Ilmy - Discover Insights & Stories',
+    description: "Your premier source for the latest news, expert insights, and engaging stories.",
+    images: ['/logo.svg'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function RootLayout({
@@ -39,7 +81,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AuthProvider>
-            <Header />
+            <Suspense fallback={null}>
+              <Header />
+            </Suspense>
             <main className="flex-1">{children}</main>
             <Footer />
           </AuthProvider>
