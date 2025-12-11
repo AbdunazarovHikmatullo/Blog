@@ -18,7 +18,7 @@ export default function BlogCard({ post }: BlogCardProps) {
             <Card className="h-full overflow-hidden card-hover cursor-pointer group">
                 {/* Image */}
                 {post.image ? (
-                    <div className="relative h-48 w-full overflow-hidden">
+                    <div className="relative h-58 w-full overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={post.image}
